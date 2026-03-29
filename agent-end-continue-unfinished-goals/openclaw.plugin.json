@@ -1,0 +1,11 @@
+{
+  "id": "agent-end-continue-unfinished-goals",
+  "name": "Agent-End Continue Unfinished Goals",
+  "description": "Continue unfinished-goals.yaml work on agent_end",
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}
