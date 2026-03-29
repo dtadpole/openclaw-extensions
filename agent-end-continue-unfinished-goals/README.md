@@ -4,11 +4,11 @@ Global OpenClaw extension that continues work at `agent_end` based on each works
 
 ## Source of truth
 
-For the goal-tracker structure, read:
+For the authoritative goal-tracker structure, read:
 
-- `SCHEMA.md`
+- `schema.ts`
 
-That file is the authoritative schema and design definition.
+That file is the authoritative schema and validation definition. This README stays intentionally short.
 
 ## Runtime layout
 

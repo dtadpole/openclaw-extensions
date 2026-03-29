@@ -1,3 +1,54 @@
+/**
+ * Authoritative schema definition for each workspace's `unfinished-goals.yaml`.
+ *
+ * Design choices:
+ * - Keep the structure strict enough that the agent does not need to guess.
+ * - Keep the relationship model simple: every goal relationship is expressed only with `depends_on`.
+ * - Keep the active target explicit with `current_goal_id`.
+ * - Make completion auditable through `success_criteria` and `evidence`.
+ *
+ * Relationship model:
+ * - If a large goal is decomposed into smaller goals, the large goal simply `depends_on` those smaller goals.
+ * - There is no separate parent/child field.
+ * - Dependencies are intended to form a DAG.
+ *
+ * Top-level shape:
+ * {
+ *   version: 2,
+ *   current_goal_id: string | null,
+ *   goals: Goal[],
+ *   rules: {
+ *     cleanup_completed_after_days: number,
+ *     max_auto_continues_per_user_turn: number,
+ *     stop_when_assistant_needs_user_input: boolean,
+ *   }
+ * }
+ *
+ * Goal rules:
+ * - Every goal must contain: id, title, project_folder, summary, status,
+ *   depends_on, success_criteria.
+ * - `active` goals must include `next_step`.
+ * - `blocked` goals must include `blocked_on`.
+ * - `completed` goals must include `completed_at` and every success criterion
+ *   must contain non-empty evidence.
+ *
+ * Success criterion rules:
+ * - Every criterion must contain: id, description, evidence.
+ * - For unfinished goals, evidence may be empty.
+ * - For completed goals, evidence must be non-empty.
+ *
+ * current_goal_id rules:
+ * - If any goal is unfinished, current_goal_id must be set.
+ * - It must reference an existing goal.
+ * - It may not point to a completed goal.
+ *
+ * Plugin consumption model:
+ * - The plugin treats current_goal_id as the root goal.
+ * - It follows unresolved depends_on chains to find the most actionable
+ *   unresolved dependency-chain tip.
+ * - That tip becomes the actionable goal.
+ */
+
 export type GoalStatus = "active" | "pending" | "blocked" | "completed";
 
 export type SuccessCriterion = {
